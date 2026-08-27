@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saatvika Chokkapu — AI & Data Engineer</title>
+<meta name="description" content="AI & Data Engineer building RAG systems and the data pipelines behind them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #efebe3;
+    --paper: #f7f4ee;
+    --grid: #ddd7cb;
+    --grid-strong: #cfc8ba;
+    --ink: #241a18;
+    --ink-soft: #5c534e;
+    --maroon: #372127;
+    --maroon-2: #462b32;
+    --maroon-border: #5d3f46;
+    --accent: #b0533f;
+    --card-shadow: rgba(36, 26, 24, 0.10);
+    --blueprint: rgba(36, 26, 24, 0.16);
+    --river: #b9ae9d;
+    --roles-bg: #e9dad2;
+  }
+  [data-theme="dark"] {
+    --cream: #161110;
+    --paper: #1e1715;
+    --grid: #262019;
+    --grid-strong: #37302a;
+    --ink: #ece7df;
+    --ink-soft: #a89e96;
+    --maroon: #2a181d;
+    --maroon-2: #38222a;
+    --maroon-border: #4d323a;
+    --accent: #c96b52;
+    --card-shadow: rgba(0, 0, 0, 0.5);
+    --blueprint: rgba(236, 231, 223, 0.13);
+    --river: #d8cfc4;
+    --roles-bg: #241a1e;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Poppins', -apple-system, sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    transition: background .35s ease, color .35s ease;
+  }
+  ::selection { background: var(--maroon); color: #efebe3; }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  /* ---------- nav ---------- */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 18px 48px;
+    background: color-mix(in srgb, var(--cream) 80%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  nav .brand { font-family: 'Instrument Serif', serif; font-size: 22px; }
+  nav .right { display: flex; align-items: center; }
+  nav .links a {
+    font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--ink-soft); text-decoration: none; margin-left: 26px;
+    transition: color .2s;
+  }
+  nav .links a:hover { color: var(--accent); }
+  #themeBtn {
+    margin-left: 26px; cursor: pointer; border: 1px solid var(--grid-strong);
+    background: var(--paper); color: var(--ink);
+    font-family: 'JetBrains Mono', monospace; font-size: 12px;
+    border-radius: 100px; padding: 6px 14px; transition: all .25s;
+  }
+  #themeBtn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ---------- page framing ---------- */
+  .page { padding: 120px 0; }
+  .inner { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  .sec-head { margin-bottom: 56px; }
+  .sec-head .num { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 3px; color: var(--accent); }
+  .sec-head h2 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(38px, 5vw, 54px); margin-top: 6px; }
+  .sec-head p.lede { color: var(--ink-soft); font-size: 16px; margin-top: 8px; max-width: 560px; }
+
+  /* ---------- hero + animated blueprint pipeline ---------- */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; position: relative; padding: 0 24px; overflow: hidden;
+  }
+  .hero .kicker { font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 5px; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  .hero h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(64px, 13vw, 190px); line-height: 0.95; letter-spacing: -1px; }
+  .hero h1 .last { font-style: italic; }
+  .hero .tagline { margin-top: 28px; font-size: 18px; color: var(--ink-soft); max-width: 540px; }
+  .hero .tags { margin-top: 22px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .hero .tags span { font-family: 'JetBrains Mono', monospace; font-size: 12px; border: 1px solid var(--grid-strong); border-radius: 100px; padding: 6px 14px; color: var(--ink-soft); }
+  .hero .rev { position: absolute; bottom: 28px; right: 40px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--ink-soft); }
+  .hero .scroll-cue {
+    position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--ink-soft);
+    animation: drift 2.4s ease-in-out infinite;
+  }
+  @keyframes drift { 0%,100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 8px); } }
+
+  /* ---------- 01 experience journey (hover to expand) ---------- */
+  #experience { background: var(--paper); transition: background .35s ease; }
+  .journey { position: relative; }
+  #journeySvg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: visible;
+  }
+  .j-path {
+    fill: none; stroke: var(--river); stroke-width: 3;
+    stroke-dasharray: 0.5 15; stroke-linecap: round;
+    animation: jflow 90s linear infinite;
+  }
+  @keyframes jflow { to { stroke-dashoffset: -930; } }
+  .j-ball { fill: var(--accent); }
+  .j-ball-halo { fill: var(--accent); opacity: 0.22; }
+  .station {
+    position: relative; z-index: 1; width: calc(50% - 48px);
+    background: var(--cream); border: 1px solid var(--grid-strong); border-radius: 14px;
+    padding: 26px 30px; margin-bottom: 30px;
+    transition: transform .25s ease, box-shadow .25s ease, background .35s ease;
+  }
+  .station:hover { transform: translateY(-3px); box-shadow: 0 14px 36px var(--card-shadow); z-index: 10; }
+  .journey div.station:nth-of-type(odd) { margin-right: auto; margin-left: 0; }
+  .journey div.station:nth-of-type(even) { margin-left: auto; margin-right: 0; }
+  .station { margin-top: 24px; }
+  .station .when {
+    position: absolute; top: -30px; left: 4px;
+    font-family: 'JetBrains Mono', monospace; font-size: 11.5px; letter-spacing: 1px; color: var(--accent);
+  }
+  .station h3 { font-size: 20px; font-weight: 500; margin-top: 6px; }
+  .station .org { color: var(--ink-soft); font-size: 14px; }
+  .station .headline { font-family: 'Instrument Serif', serif; font-style: italic; font-size: 17.5px; color: var(--ink-soft); margin-top: 10px; }
+  /* expansion floats over the page — the journey layout never moves */
+  .station .more {
+    position: absolute; top: 100%; left: -1px; right: -1px;
+    background: var(--cream); border: 1px solid var(--grid-strong); border-top: none;
+    border-radius: 0 0 14px 14px;
+    max-height: 0; opacity: 0; overflow: hidden;
+    padding: 0 30px;
+    transition: max-height .5s ease, opacity .4s ease, padding .5s ease;
+    box-shadow: 0 22px 44px var(--card-shadow);
+    z-index: 11;
+  }
+  @media (hover: hover) {
+    .station:hover { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+    .station:hover .more { max-height: 300px; opacity: 1; padding: 16px 30px 24px; }
+  }
+  .station.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; z-index: 10; }
+  .station.open .more { max-height: 300px; opacity: 1; padding: 16px 30px 24px; }
+  /* room below so the last panel's expansion stays inside the section, without leaving a huge empty gap */
+  .journey { padding-bottom: 170px; }
+  .station .more ul { list-style: none; }
+  .station .more li { position: relative; padding-left: 18px; margin-bottom: 8px; font-size: 14.5px; color: var(--ink-soft); }
+  .station .more li::before { content: '—'; position: absolute; left: 0; color: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chips span {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    background: var(--paper); border: 1px solid var(--grid-strong);
+    padding: 4px 10px; border-radius: 4px; color: var(--ink-soft);
+    transition: all .25s ease;
+  }
+  .journey-origin {
+    text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 2px; color: var(--ink-soft); text-transform: uppercase;
+    width: fit-content; margin: 8px auto 0; padding: 4px 16px; background: var(--paper);
+  }
+
+  /* ---------- 02 projects (static grid of three) ---------- */
+  #projects { background: var(--maroon); color: #efebe3; transition: background .35s ease; }
+  #projects .sec-head h2 { color: #efebe3; }
+  #projects .sec-head p.lede { color: #c9bcb4; }
+  #projects .sec-head .num { color: #d8a08e; }
+  .proj-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media (max-width: 980px) { .proj-grid { grid-template-columns: 1fr; } }
+  .proj {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--maroon-2); border: 1px solid var(--maroon-border); border-radius: 16px;
+    overflow: hidden; transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .proj:hover { transform: translateY(-6px); box-shadow: 0 24px 54px rgba(0,0,0,.4); }
+  .proj .imgwrap { overflow: hidden; }
+  .proj img { width: 100%; display: block; aspect-ratio: 1200 / 627; object-fit: cover; transition: transform .6s ease; }
+  .proj:hover img { transform: scale(1.045); }
+  .proj .body { padding: 24px 26px 28px; }
+  .proj .wip { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: #d8a08e; text-transform: uppercase; }
+  .proj h3 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 27px; margin-top: 6px; }
+  .proj p.desc {
+    font-size: 13.5px; color: #c9bcb4;
+    max-height: 0; opacity: 0; overflow: hidden; margin-top: 0;
+    transition: max-height .5s ease, opacity .5s ease, margin-top .5s ease;
+  }
+  @media (hover: hover) {
+    .proj:hover p.desc { max-height: 140px; opacity: 1; margin-top: 8px; }
+  }
+  @media (hover: none) {
+    .proj p.desc { max-height: none; opacity: 1; margin-top: 8px; }
+  }
+  .proj .stat { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #d8cdc6; margin-top: 14px; }
+  .proj .go { font-family: 'JetBrains Mono', monospace; font-size: 12px; margin-top: 16px; }
+  .proj .go span { border-bottom: 1px solid var(--accent); padding-bottom: 2px; }
+
+  /* ---------- 03 certification (cream page, with pop) ---------- */
+  #certification { background: var(--cream); transition: background .35s ease; }
+  a.cred {
+    display: flex; gap: 30px; align-items: center; text-decoration: none;
+    background: var(--maroon); color: #efebe3;
+    border: 1px solid var(--maroon-border); border-radius: 18px; padding: 46px 48px;
+    max-width: 720px; position: relative; overflow: hidden;
+    transition: transform .25s ease, box-shadow .25s ease;
+  }
+  a.cred:hover { transform: translateY(-4px) rotate(-0.4deg); box-shadow: 0 26px 60px rgba(55, 33, 39, 0.4); }
+  a.cred::before {
+    content: 'db'; position: absolute; right: -30px; bottom: -75px;
+    font-family: 'Instrument Serif', serif; font-style: italic; font-size: 260px;
+    color: rgba(239, 235, 227, 0.05); line-height: 1; pointer-events: none;
+  }
+  a.cred::after {
+    content: ''; position: absolute; top: 0; left: -80%; width: 45%; height: 100%;
+    background: linear-gradient(115deg, transparent, rgba(255,255,255,0.14), transparent);
+    transform: skewX(-20deg); transition: left .8s ease;
+  }
+  a.cred:hover::after { left: 140%; }
+  a.cred .badge {
+    width: 92px; height: 92px; border-radius: 16px; background: var(--accent); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.3);
+    animation: certfloat 4s ease-in-out infinite;
+  }
+  @keyframes certfloat { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(2deg); } }
+  a.cred .badge span { font-family: 'Instrument Serif', serif; font-size: 40px; color: #efebe3; }
+  a.cred .new-pill {
+    position: absolute; top: 22px; right: 26px;
+    font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px;
+    background: var(--accent); color: #efebe3; border-radius: 100px; padding: 5px 13px;
+  }
+  a.cred h3 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 29px; line-height: 1.25; }
+  a.cred .meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #d8cdc6; margin-top: 10px; letter-spacing: 1px; }
+  a.cred .arrow { margin-left: auto; color: var(--accent); font-size: 22px; }
+  #certification .chips { margin-top: 22px; }
+
+  /* ---------- 04 roles (4 aligned) ---------- */
+  #roles { background: var(--roles-bg); transition: background .35s ease; }
+  .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 1060px) { .roles { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .roles { grid-template-columns: 1fr; } }
+  .role {
+    background: var(--cream); border: 1px solid var(--grid-strong); border-radius: 14px; padding: 30px 26px;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+  }
+  .role:hover { transform: translateY(-4px); box-shadow: 0 18px 44px var(--card-shadow); border-color: var(--accent); }
+  .role .r-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
+  .role h3 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 24px; margin: 8px 0 8px; }
+  .role p.blurb { font-size: 13.5px; color: var(--ink-soft); margin-bottom: 14px; }
+  .role:hover .chips span { background: var(--maroon); color: #efebe3; border-color: var(--maroon); }
+  .role .exp {
+    max-height: 0; overflow: hidden; transition: max-height .45s ease, margin-top .45s ease;
+    font-size: 13px; color: var(--ink-soft);
+  }
+  .role:hover .exp { max-height: 240px; margin-top: 14px; }
+  .role .exp .exp-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: 6px; }
+
+  /* ---------- 05 interests ---------- */
+  #interests { background: var(--cream); transition: background .35s ease; }
+  .interests { display: flex; flex-wrap: wrap; gap: 16px; }
+  .interests span {
+    font-family: 'Instrument Serif', serif; font-size: 24px; font-style: italic;
+    background: var(--paper); border: 1px solid var(--grid-strong); border-radius: 100px;
+    padding: 12px 30px; transition: transform .2s ease, background .2s ease, color .2s ease;
+  }
+  .interests span:hover { transform: translateY(-3px) rotate(-1deg); background: var(--maroon); color: #efebe3; }
+  #interests .aside { margin-top: 24px; font-size: 14.5px; color: var(--ink-soft); max-width: 480px; }
+  .offclock { display: flex; gap: 60px; align-items: flex-start; flex-wrap: wrap; }
+  .offclock > div:first-child { flex: 1; min-width: 300px; }
+  .snake-wrap { flex-shrink: 0; }
+  #snake {
+    border: 1px solid var(--grid-strong); border-radius: 12px; display: block;
+    box-shadow: 0 14px 36px var(--card-shadow);
+  }
+  .snake-label {
+    margin-top: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    letter-spacing: 1.5px; color: var(--ink-soft); text-align: center;
+  }
+
+  /* ---------- footer ---------- */
+  footer { background: var(--maroon); color: #efebe3; padding: 100px 32px 44px; text-align: center; transition: background .35s ease; }
+  footer .pre { font-family: 'JetBrains Mono', monospace; font-size: 18px; letter-spacing: 4px; color: #d8a08e; text-transform: uppercase; margin-bottom: 14px; }
+  footer h2 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: clamp(36px, 5.5vw, 64px); line-height: 1.15; }
+  footer h2 em { font-style: italic; }
+  footer .f-links { margin-top: 34px; display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; }
+  footer .f-links a {
+    font-family: 'JetBrains Mono', monospace; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase;
+    color: #d8cdc6; text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 3px;
+    transition: color .2s, border-color .2s;
+  }
+  footer .f-links a:hover { color: #efebe3; border-color: var(--accent); }
+  footer .fine { margin-top: 70px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9b8b85; letter-spacing: 1px; }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  @media (max-width: 720px) {
+    nav { padding: 14px 18px; }
+    nav .links a { margin-left: 12px; font-size: 10px; }
+    #themeBtn { margin-left: 12px; }
+    .page { padding: 80px 0; }
+    .station, .journey div.station:nth-of-type(odd), .journey div.station:nth-of-type(even) { width: calc(100% - 40px); margin-left: 40px; margin-right: 0; }
+    .hero .rev { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand">S.C.</div>
+  <div class="right">
+    <div class="links">
+      <a href="#experience">Journey</a>
+      <a href="#projects">Projects</a>
+      <a href="#roles">Roles</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <button id="themeBtn" aria-label="Toggle theme">dark</button>
+  </div>
+</nav>
+
+<header class="hero grid-bg">
+  <div class="kicker">AI &amp; Data Engineer</div>
+  <h1>Saatvika<br><span class="last">Chokkapu</span></h1>
+  <p class="tagline">Building RAG systems and the data pipelines behind them — explainable, not just performant.</p>
+  <div class="tags">
+    <span>RAG</span><span>LLM</span><span>Python</span><span>Databricks</span><span>SQL</span>
+  </div>
+  <div class="rev">rev 2.0 · aug 2026</div>
+  <div class="scroll-cue">SCROLL ↓</div>
+</header>
+
+<section class="page" id="experience">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <div class="num">01 — THE JOURNEY</div>
+      <h2>How I got here</h2>
+    </div>
+    <div class="journey">
+      <svg id="journeySvg" aria-hidden="true">
+        <path class="j-path" id="journeyPath" d=""/>
+        <circle class="j-ball-halo" id="journeyBallHalo" r="11" cx="-20" cy="-20"/>
+        <circle class="j-ball" id="journeyBall" r="5.5" cx="-20" cy="-20"/>
+      </svg>
+
+      <div class="station reveal" onclick="toggle(this)">
+        <div class="when">JUN 2022 — NOV 2022 · VISAKHAPATNAM, INDIA</div>
+        <h3>Data Analytics Intern</h3>
+        <div class="org">NSR Industries</div>
+        <div class="headline">Where the data habit started.</div>
+        <div class="more">
+          <ul>
+            <li>Analyzed 10,000+ raw-material and production records with SQL and Pandas for weekly operations projections.</li>
+            <li>Built 20+ recurring Power BI dashboards and tracked 10+ KPIs in Tableau across production, purchasing, and sales.</li>
+          </ul>
+          <div class="chips"><span>SQL</span><span>Pandas</span><span>Power BI</span><span>Tableau</span></div>
+        </div>
+      </div>
+
+      <div class="station reveal" onclick="toggle(this)">
+        <div class="when">DEC 2022 — JUL 2024 · VISAKHAPATNAM, INDIA</div>
+        <h3>Associate Data Engineer</h3>
+        <div class="org">NSR Industries</div>
+        <div class="headline">Kept 57+ production pipelines running every morning.</div>
+        <div class="more">
+          <ul>
+            <li>Ran 57+ Airflow pipelines across three environments, turning 100K+ raw operational records into dbt-modeled datasets teams trusted daily.</li>
+            <li>Handled 30+ production failures across two on-call rotations — root causes traced through Airflow logs and SQL, not just restarts.</li>
+            <li>Replaced a 48-sheet Excel runbook with a FastAPI + PostgreSQL app adopted by 30+ colleagues.</li>
+          </ul>
+          <div class="chips"><span>Airflow</span><span>dbt</span><span>SQL</span><span>Python</span><span>PostgreSQL</span><span>FastAPI</span></div>
+        </div>
+      </div>
+
+      <div class="station reveal" onclick="toggle(this)">
+        <div class="when">DEC 2025 — MAY 2026 · REMOTE</div>
+        <h3>AI Engineer Intern</h3>
+        <div class="org">Sonus Software Solutions Inc.</div>
+        <div class="headline">Took a RAG Q&amp;A agent from prototype to production.</div>
+        <div class="more">
+          <ul>
+            <li>FAISS prototype → production on Pinecone, serving semantic search over 10,000+ documents for engineering and delivery teams.</li>
+            <li>Built the retrieval layer with LangChain, Voyage AI embeddings, and FastAPI — tested chunking and prompting against 75+ real questions to keep answers grounded.</li>
+            <li>Weekly Databricks ETL from Jira and SharePoint kept the knowledge base fresh, with Power BI tracking pipeline health for a 20-person team.</li>
+          </ul>
+          <div class="chips"><span>RAG</span><span>LangChain</span><span>Pinecone</span><span>FAISS</span><span>FastAPI</span><span>Databricks</span><span>Power BI</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="page" id="projects">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <div class="num">02 — SELECTED WORK</div>
+      <h2>Projects</h2>
+      <p class="lede">Three systems, three different problems — still very much in motion.</p>
+    </div>
+    <div class="proj-grid">
+
+      <a class="proj reveal" href="https://github.com/saatvika-chokkapu/FlowMindAI" target="_blank" rel="noopener">
+        <div class="imgwrap"><img src="assets/flowmind_thumbnail.png" alt="FlowMind — network intrusion detection"></div>
+        <div class="body">
+          <div class="wip">Work in progress · rev 2.0</div>
+          <h3>FlowMind</h3>
+          <p class="desc">Intrusion detection that explains itself — every flagged threat grounded in MITRE ATT&amp;CK evidence.</p>
+          <div class="stat">2.8M+ flows · 94.1% F1</div>
+          <div class="go"><span>view project ↗</span></div>
+        </div>
+      </a>
+
+      <a class="proj reveal" href="https://github.com/saatvika-chokkapu/verdict" target="_blank" rel="noopener">
+        <div class="imgwrap"><img src="assets/verdict_thumbnail.png" alt="Verdict — cost-sensitive fraud decisioning"></div>
+        <div class="body">
+          <div class="wip">Work in progress · rev 2.0</div>
+          <h3>Verdict</h3>
+          <p class="desc">Fraud decisions priced in dollars — approve, decline, or review by expected cost, in real time.</p>
+          <div class="stat">590K+ transactions · p50 ~28ms</div>
+          <div class="go"><span>view project ↗</span></div>
+        </div>
+      </a>
+
+      <a class="proj reveal" href="https://github.com/saatvika-chokkapu/artistry-vs-popularity-music-analytics" target="_blank" rel="noopener">
+        <div class="imgwrap"><img src="assets/artistry_thumbnail.png" alt="Artistry vs. Popularity — music analytics"></div>
+        <div class="body">
+          <div class="wip">Work in progress · expanding</div>
+          <h3>Artistry vs. Popularity</h3>
+          <p class="desc">25 years of Billboard, Grammy &amp; Spotify data asking one question: has streaming made music disposable?</p>
+          <div class="stat">−44% avg song duration · 66% one-hit wonders</div>
+          <div class="go"><span>view project ↗</span></div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<section class="page grid-bg" id="certification">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <div class="num">03 — CREDENTIAL</div>
+      <h2>Certification</h2>
+    </div>
+    <a class="cred reveal" href="https://credentials.databricks.com" target="_blank" rel="noopener">
+      <div class="new-pill">NEW · AUG 2026</div>
+      <div class="badge"><span>db</span></div>
+      <div>
+        <h3>Databricks Certified<br>Data Engineer Associate</h3>
+        <div class="meta">VALID THROUGH AUG 2028 · VIEW CREDENTIAL</div>
+      </div>
+      <div class="arrow">↗</div>
+    </a>
+    <div class="chips reveal"><span>Databricks</span><span>Apache Spark</span><span>Delta Lake</span><span>Unity Catalog</span><span>ETL</span></div>
+  </div>
+</section>
+
+<section class="page" id="roles">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <div class="num">04 — WHAT I&rsquo;M LOOKING FOR</div>
+      <h2>Roles &amp; the skills behind them</h2>
+    </div>
+    <div class="roles">
+
+      <div class="role reveal">
+        <div class="r-num">R—01</div>
+        <h3>Data Engineer</h3>
+        <p class="blurb">Pipelines that run every morning without anyone thinking about them.</p>
+        <div class="chips"><span>Python</span><span>SQL</span><span>Spark</span><span>Airflow</span><span>dbt</span><span>Kafka</span><span>Snowflake</span><span>Terraform</span></div>
+        <div class="exp"><span class="exp-label">Receipts</span>57+ production Airflow DAGs at NSR · Kafka → Iceberg lakehouse in Verdict · Databricks certified.</div>
+      </div>
+
+      <div class="role reveal">
+        <div class="r-num">R—02</div>
+        <h3>AI Engineer</h3>
+        <p class="blurb">Retrieval systems that answer with evidence you can check.</p>
+        <div class="chips"><span>RAG</span><span>LangChain</span><span>Pinecone</span><span>Qdrant</span><span>LLM APIs</span><span>FastAPI</span><span>Evaluation</span></div>
+        <div class="exp"><span class="exp-label">Receipts</span>RAG agent to production at Sonus (10K+ docs) · MITRE-grounded explanations in FlowMind · 75+ question eval sets.</div>
+      </div>
+
+      <div class="role reveal">
+        <div class="r-num">R—03</div>
+        <h3>Data Analyst</h3>
+        <p class="blurb">Numbers that answer questions people are actually asking.</p>
+        <div class="chips"><span>SQL</span><span>Python</span><span>Pandas</span><span>Power BI</span><span>Tableau</span><span>Statistics</span></div>
+        <div class="exp"><span class="exp-label">Receipts</span>20+ recurring Power BI dashboards at NSR · 10+ KPIs in Tableau · 25-year music industry analysis.</div>
+      </div>
+
+      <div class="role reveal">
+        <div class="r-num">R—04</div>
+        <h3>Business Analyst</h3>
+        <p class="blurb">Translating between what teams need and what data can say.</p>
+        <div class="chips"><span>SQL</span><span>Excel</span><span>Power BI</span><span>Requirements</span><span>Stakeholders</span><span>Process</span></div>
+        <div class="exp"><span class="exp-label">Receipts</span>Replaced a 48-sheet Excel runbook with an app 30+ colleagues adopted · weekly ops projections leadership planned around.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="page" id="interests">
+  <div class="inner">
+    <div class="sec-head reveal">
+      <div class="num">05 — OFF THE CLOCK</div>
+      <h2>When I&rsquo;m not shipping pipelines</h2>
+    </div>
+    <div class="offclock">
+      <div>
+        <div class="interests reveal">
+          <span>sketching</span><span>designing</span><span>museums</span><span>reading</span><span>tennis</span><span>volleyball</span>
+        </div>
+        <p class="aside reveal">The other half of the week, in no particular order.</p>
+      </div>
+      <div class="snake-wrap reveal">
+        <canvas id="snake" width="320" height="240" aria-hidden="true"></canvas>
+        <div class="snake-label">it never loses. neither do i, eventually.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="pre">Say hello</div>
+  <div class="f-links">
+    <a href="mailto:saatvikachokkapu03@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/saatvika-chokkapu/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/saatvika-chokkapu" target="_blank" rel="noopener">GitHub</a>
+  </div>
+  <div class="fine">SAATVIKA CHOKKAPU · MS BUSINESS ANALYTICS &amp; AI, UT DALLAS · REV 2.0 · AUG 2026</div>
+</footer>
+
+<script>
+  // touch fallback for journey stations (hover handles desktop)
+  function toggle(el) {
+    if (window.matchMedia('(hover: hover)').matches) return;
+    const wasOpen = el.classList.contains('open');
+    document.querySelectorAll('.station.open').forEach(s => s.classList.remove('open'));
+    if (!wasOpen) el.classList.add('open');
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // winding journey path — curves around each station, drawn from real positions
+  function drawJourney() {
+    const journey = document.querySelector('.journey');
+    const svg = document.getElementById('journeySvg');
+    const path = document.getElementById('journeyPath');
+    if (!journey || !svg || !path) return;
+    const W = journey.offsetWidth;
+    const H = journey.offsetHeight;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const stations = [...journey.querySelectorAll('.station')];
+    if (!stations.length) return;
+    const narrow = window.matchMedia('(max-width: 720px)').matches;
+    // simple S-wave: one smooth bend per card, swinging to the empty side
+    const A = narrow ? 0 : Math.min(190, W * 0.17);
+    const pts = stations.map((st, i) => {
+      const y = st.offsetTop + st.offsetHeight / 2;
+      const leftCard = i % 2 === 0;
+      const x = narrow ? 14 : (W / 2 + (leftCard ? A : -A));
+      return { x, y };
+    });
+    let d = `M ${W / 2} 0`;
+    let prev = { x: W / 2, y: 0 };
+    pts.forEach((p) => {
+      const midY = (prev.y + p.y) / 2;
+      d += ` C ${prev.x} ${midY}, ${p.x} ${midY}, ${p.x} ${p.y}`;
+      prev = p;
+    });
+    const tailLen = Math.min(110, Math.max(40, H - prev.y));
+    const endY = prev.y + tailLen;
+    const midTail = (prev.y + endY) / 2;
+    d += ` C ${prev.x} ${midTail}, ${W / 2} ${midTail}, ${W / 2} ${endY}`;
+    path.setAttribute('d', d);
+  }
+  window.addEventListener('load', drawJourney);
+  window.addEventListener('resize', drawJourney);
+  setTimeout(drawJourney, 300);
+
+  // ball drifting slowly along the river
+  (function () {
+    const path = document.getElementById('journeyPath');
+    const ball = document.getElementById('journeyBall');
+    const halo = document.getElementById('journeyBallHalo');
+    if (!path || !ball) return;
+    let t = 0;
+    const CYCLE = 26000; // ms for one full trip
+    let last = performance.now();
+    function step(now) {
+      const dt = now - last; last = now;
+      const len = path.getTotalLength ? path.getTotalLength() : 0;
+      if (len > 0) {
+        t = (t + dt / CYCLE) % 1;
+        const pt = path.getPointAtLength(t * len);
+        ball.setAttribute('cx', pt.x); ball.setAttribute('cy', pt.y);
+        halo.setAttribute('cx', pt.x); halo.setAttribute('cy', pt.y);
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  })();
+
+  // auto-playing snake, off the clock
+  (function () {
+    const cv = document.getElementById('snake');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const CELL = 16, COLS = cv.width / CELL, ROWS = cv.height / CELL;
+    let snake = [{ x: 5, y: 7 }, { x: 4, y: 7 }, { x: 3, y: 7 }];
+    let food = { x: 14, y: 5 };
+    function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function placeFood() {
+      do {
+        food = { x: Math.floor(Math.random() * COLS), y: Math.floor(Math.random() * ROWS) };
+      } while (snake.some(s => s.x === food.x && s.y === food.y));
+    }
+    function nextMove() {
+      const head = snake[0];
+      const options = [
+        { x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }
+      ].map(dir => ({ dir, nx: head.x + dir.x, ny: head.y + dir.y }))
+       .filter(o => o.nx >= 0 && o.nx < COLS && o.ny >= 0 && o.ny < ROWS)
+       .filter(o => !snake.some(s => s.x === o.nx && s.y === o.ny));
+      if (!options.length) { snake = [{ x: 5, y: 7 }, { x: 4, y: 7 }, { x: 3, y: 7 }]; placeFood(); return; }
+      options.sort((a, b) =>
+        (Math.abs(a.nx - food.x) + Math.abs(a.ny - food.y)) - (Math.abs(b.nx - food.x) + Math.abs(b.ny - food.y))
+      );
+      const pick = options[0];
+      snake.unshift({ x: pick.nx, y: pick.ny });
+      if (pick.nx === food.x && pick.ny === food.y) { placeFood(); }
+      else { snake.pop(); }
+    }
+    function draw() {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      ctx.fillStyle = dark ? '#1e1715' : '#efebe3';
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.strokeStyle = dark ? '#262019' : '#ddd7cb';
+      ctx.lineWidth = 1;
+      for (let x = 0; x <= COLS; x++) { ctx.beginPath(); ctx.moveTo(x * CELL + .5, 0); ctx.lineTo(x * CELL + .5, cv.height); ctx.stroke(); }
+      for (let y = 0; y <= ROWS; y++) { ctx.beginPath(); ctx.moveTo(0, y * CELL + .5); ctx.lineTo(cv.width, y * CELL + .5); ctx.stroke(); }
+      ctx.fillStyle = css('--accent') || '#b0533f';
+      ctx.beginPath();
+      ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL / 2 - 3, 0, Math.PI * 2);
+      ctx.fill();
+      snake.forEach((s, i) => {
+        ctx.fillStyle = dark ? (i === 0 ? '#ece7df' : '#a89e96') : (i === 0 ? '#372127' : '#5c534e');
+        ctx.beginPath();
+        ctx.roundRect(s.x * CELL + 2, s.y * CELL + 2, CELL - 4, CELL - 4, 4);
+        ctx.fill();
+      });
+    }
+    setInterval(() => { nextMove(); draw(); }, 170);
+    draw();
+  })();
+
+  const btn = document.getElementById('themeBtn');
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    btn.textContent = t === 'dark' ? 'light' : 'dark';
+  }
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) {}
+  applyTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  btn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  });
+</script>
+
+</body>
+</html>
